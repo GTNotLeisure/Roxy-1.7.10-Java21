@@ -1,0 +1,15 @@
+name: Build all versions
+
+on:
+  push:
+    branches: [main, master, 'backport/**', 'release/**']
+  pull_request:
+    branches: [main, master, 'backport/**', 'release/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-ports.yml

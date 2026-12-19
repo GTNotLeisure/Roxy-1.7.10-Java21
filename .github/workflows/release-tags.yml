@@ -1,0 +1,48 @@
+name: Release tagged build
+
+on:
+  push:
+    tags: ['*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  build:
+    if: github.ref_name != 'dev-build'
+    uses: ./.github/workflows/build-ports.yml
+    with:
+      version: ${{ github.ref_name }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: mod-*
+          merge-multiple: true
+          path: jars
+      - name: Publish verified artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          jars=(jars/*.jar)
+          [[ ${#jars[@]} == 13 ]]
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${jars[@]}" --clobber
+          else
+            gh release create "$TAG" "${jars[@]}" --verify-tag --generate-notes
+          fi
+          gh release view "$TAG" --json assets --jq '.assets[].name' > published.txt
+          for file in "${jars[@]}"; do
+            grep -Fxq -- "${file##*/}" published.txt
+          done

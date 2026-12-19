@@ -1,0 +1,44 @@
+name: Build Roxy ports
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  assemble:
+    name: Assemble (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['1.7.10', 1.19.2-forge, 1.20.1-forge, 1.20.1-fabric, 1.21.1-fabric, 1.21.1-neoforge]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build and verify distributable JARs
+        env:
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ inputs.version }}
+        run: bash .github/scripts/build-port.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mod-${{ matrix.target }}
+          path: build/distribution/*.jar
+          if-no-files-found: error
