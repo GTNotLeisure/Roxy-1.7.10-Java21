@@ -31,30 +31,33 @@ public record BlockState(String name, int metadata, int opacity, boolean observe
         return LegacyModelInputs.get(name, metadata, appearance);
     }
 
-    public PlatformTypes.Block method_26204() {
+    public PlatformTypes.Block getBlock() {
         ModelSnapshot input = input();
         if (input.fluid) return new PlatformTypes.LiquidBlock(this);
-        if (input.leaves) return new PlatformTypes.LeavesBlock(this);
         return new PlatformTypes.Block(this);
     }
 
-    public PlatformTypes.Fluid method_26227() {
+    public PlatformTypes.Fluid getFluidState() {
         return new PlatformTypes.Fluid(this);
     }
 
-    public boolean method_31709() {
+    public boolean is(PlatformTypes.TagKey tag) {
+        return tag == PlatformTypes.BlockTags.LEAVES && input().leaves;
+    }
+
+    public boolean hasBlockEntity() {
         return false;
     }
 
-    public boolean method_26208(PlatformTypes.BlockGetter world, PlatformTypes.Position position) {
+    public boolean emissiveRendering() {
         return false;
     }
 
-    public int method_26213() {
+    public int getLightEmission() {
         return input().emission;
     }
 
-    public boolean method_26187(BlockState adjacent, PlatformTypes.Direction direction) {
+    public boolean skipRendering(BlockState adjacent, PlatformTypes.Direction direction) {
         return equals(adjacent) && (input().fluid || input().translucent);
     }
 }

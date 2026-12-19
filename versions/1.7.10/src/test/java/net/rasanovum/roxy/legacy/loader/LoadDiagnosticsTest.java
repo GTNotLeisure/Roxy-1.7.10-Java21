@@ -14,7 +14,7 @@ public class LoadDiagnosticsTest {
     public void identifiesWrappedClassVersionFailureAndRunningJava() {
         String message = LoadDiagnostics.describe(
             new ClassNotFoundException("external class", new UnsupportedClassVersionError("class file version 65.0")));
-        assertTrue(message.contains("requires Java 21+"));
+        assertTrue(message.contains("requires Java 25+"));
         assertTrue(message.contains(System.getProperty("java.version")));
         assertTrue(message.contains("class file version 65.0"));
     }

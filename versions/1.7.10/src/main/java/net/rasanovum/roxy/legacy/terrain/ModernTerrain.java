@@ -62,7 +62,6 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 
-/** Experimental client lifecycle for the actual external Voxy renderer. */
 public class ModernTerrain implements IResourceManagerReloadListener {
 
     public static final ModernTerrain INSTANCE = new ModernTerrain();

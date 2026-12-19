@@ -1,151 +1,148 @@
 package net.rasanovum.roxy.legacy.modern;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 
 import org.joml.Matrix4f;
 
-/** Client platform snapshot consumed by the original engine, updated by the legacy client thread. */
-public final class PlatformGame {
+public class PlatformGame {
 
     public static int renderDistance = 8;
     public static int mipLevels;
     public static float partialTick;
-    public static float fov = 70;
-    public static Matrix4f projection = new Matrix4f();
+    public static final Matrix4f projection = new Matrix4f();
     public static Path gameDirectory;
-    private static final PlatformGame INSTANCE = new PlatformGame();
-    public final World field_1687 = new World();
-    public final Options field_1690 = new Options();
-    public final Renderer field_1773 = new Renderer();
-    public final LevelRenderer field_1769 = new LevelRenderer();
+    private static final PlatformTypes.BlockColor TINT = (state, world, position) -> world.getBlockTint(
+        position,
+        (biome, x, z) -> state.input()
+            .colour(biome.id()));
 
-    public static PlatformGame method_1551() {
+    private static final PlatformGame INSTANCE = new PlatformGame();
+    public final World level = new World();
+    public final Options options = new Options();
+    public final Renderer gameRenderer = new Renderer();
+    public final LevelRenderer levelRenderer = new LevelRenderer();
+    public final Gui gui = new Gui();
+    private final Textures textures = new Textures();
+    private final Colours colours = new Colours();
+
+    public static PlatformGame getInstance() {
         return INSTANCE;
     }
 
-    public Textures method_1531() {
-        return new Textures();
+    public Textures getTextureManager() {
+        return textures;
     }
 
-    public Colours method_1505() {
-        return new Colours();
+    public Colours getBlockColors() {
+        return colours;
     }
 
-    public Chat method_44714() {
-        return new Chat();
+    public static class Gui {
+
+        public Chat chatListener() {
+            return new Chat();
+        }
     }
 
-    public int method_47599() {
+    public int getFps() {
         return 60;
     }
 
-    public Timer method_61966() {
-        return paused -> partialTick;
-    }
-
-    public static final class Options {
+    public static class Options {
 
         private final Option distance = new Option();
 
-        public int method_38521() {
+        public int getEffectiveRenderDistance() {
             return renderDistance;
         }
 
-        public Option method_42503() {
+        public Option renderDistance() {
             return distance;
         }
     }
 
-    public static final class Option {
+    public static class Option {
 
-        public Object method_41753() {
+        public Object get() {
             return renderDistance;
         }
     }
 
-    public interface Timer {
-
-        float method_60637(boolean paused);
+    public static class LevelRenderer {
     }
 
-    public static final class Camera {
-    }
+    public static class Renderer {
 
-    public static final class LevelRenderer {
-    }
+        private final GameRenderState state = new GameRenderState();
 
-    public static final class Renderer {
-
-        public Camera method_19418() {
-            return new Camera();
-        }
-
-        public Matrix4f method_22973(float ignoredFov) {
-            return new Matrix4f(projection);
-        }
-
-        public float method_3196(Camera camera, float tick, boolean changing) {
-            return fov;
-        }
-
-        public float method_3193() {
-            return renderDistance * 16;
+        public GameRenderState gameRenderState() {
+            return state;
         }
     }
 
-    public static final class World {
+    public static class GameRenderState {
 
-        public int method_31597() {
+        public final LevelRenderState levelRenderState = new LevelRenderState();
+    }
+
+    public static class LevelRenderState {
+
+        public final CameraRenderState cameraRenderState = new CameraRenderState();
+    }
+
+    public static class CameraRenderState {
+
+        public final Matrix4f projectionMatrix = projection;
+    }
+
+    public static class World {
+
+        public int getMaxSectionY() {
             return 16;
         }
 
-        public int method_32891() {
+        public int getMinSectionY() {
             return 0;
         }
 
-        public RegistryAccess method_30349() {
+        public RegistryAccess registryAccess() {
             return key -> new BiomeRegistry();
         }
 
-        public float method_24852(PlatformTypes.Direction direction, boolean shade) {
-            if (!shade) return 1;
-            return switch (direction) {
-                case DOWN -> .5f;
-                case UP -> 1;
-                case NORTH, SOUTH -> .8f;
-                case EAST, WEST -> .6f;
-            };
+        public PlatformTypes.CardinalLighting cardinalLighting() {
+            return PlatformTypes.CardinalLighting.DEFAULT;
         }
     }
 
     public static class Texture {
     }
 
-    public static final class Atlas extends Texture {
+    public static class Atlas extends Texture {
 
-        public final int field_64244 = mipLevels;
+        public final int maxMipLevel = mipLevels;
     }
 
-    public static final class Textures {
+    public static class Textures {
 
-        public Texture method_4619(ResourceId id) {
+        public Texture getTexture(ResourceId id) {
             return new Atlas();
         }
     }
 
     public interface Text {
 
-        static PlainText method_43470(String value) {
+        static PlainText literal(String value) {
             return new PlainText(value);
         }
     }
 
     public record PlainText(String value) implements Text {}
 
-    public static final class Chat {
+    public static class Chat {
 
-        public void method_44736(Text text, boolean overlay) {
+        public void handleSystemMessage(Text text, boolean overlay) {
             PlatformLog.warn(text);
         }
     }
@@ -154,42 +151,37 @@ public final class PlatformGame {
 
     public record Biome(int id) {}
 
-    public static final class Biomes {
+    public static class Biomes {
 
-        public static final Key field_9451 = new Key("minecraft:plains");
+        public static final Key PLAINS = new Key("minecraft:plains");
     }
 
-    public static final class Registries {
+    public static class Registries {
 
-        public static final Key field_41236 = new Key("minecraft:worldgen/biome");
+        public static final Key BIOME = new Key("minecraft:worldgen/biome");
     }
 
-    public record Holder(Object value) {
-
-        public Object comp_349() {
-            return value;
-        }
-    }
+    public record Holder(Object value) {}
 
     public interface Registry {
 
-        Object method_29107(Key key);
+        Object getValue(Key key);
 
-        Optional<Holder> method_10223(ResourceId name);
+        Optional<Holder> get(ResourceId name);
     }
 
     public interface RegistryAccess {
 
-        Registry method_30530(Key key);
+        Registry lookupOrThrow(Key key);
     }
 
-    public static final class BiomeRegistry implements Registry {
+    public static class BiomeRegistry implements Registry {
 
-        public Object method_29107(Key key) {
+        public Object getValue(Key key) {
             return new Biome(1);
         }
 
-        public Optional<Holder> method_10223(ResourceId name) {
+        public Optional<Holder> get(ResourceId name) {
             if (name.toString()
                 .equals("minecraft:plains")) return Optional.of(new Holder(new Biome(1)));
             if (name.namespace()
@@ -206,28 +198,42 @@ public final class PlatformGame {
         }
     }
 
-    public interface BlockRegistry {
+    public static class Colours {
 
-        int method_10206(Object block);
-    }
+        private static final List<PlatformTypes.BlockColor> SOURCES = List.of(TINT);
 
-    public static final class Builtins {
-
-        public static final BlockRegistry field_41175 = block -> 0;
-    }
-
-    public static final class Colours {
-
-        public final ColourIds field_1995 = new ColourIds();
-    }
-
-    public static final class ColourIds {
-
-        public Object method_10200(int id) {
-            return (PlatformTypes.BlockColor) (state, world, position, tint) -> world.method_23752(
-                position,
-                (biome, x, z) -> state.input()
-                    .colour(biome.id()));
+        public List<PlatformTypes.BlockColor> getTintSources(BlockState state) {
+            return SOURCES;
         }
+    }
+
+    public ModelManager getModelManager() {
+        return ModelManager.INSTANCE;
+    }
+
+    public static class ModelManager {
+
+        private static final ModelManager INSTANCE = new ModelManager();
+        private final FluidModels fluids = new FluidModels();
+
+        public FluidModels getFluidStateModelSet() {
+            return fluids;
+        }
+    }
+
+    public static class FluidModels {
+
+        private final FluidModel model = new FluidModel(TINT);
+
+        public FluidModel get(PlatformTypes.Fluid fluid) {
+            return model;
+        }
+    }
+
+    public record FluidModel(PlatformTypes.BlockColor tintSource) {}
+
+    public static class FluidRenderer {
+
+        public FluidRenderer(FluidModels models) {}
     }
 }

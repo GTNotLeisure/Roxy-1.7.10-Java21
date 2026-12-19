@@ -92,7 +92,7 @@ public class VoxyJarLocatorTest {
         Path game = temporary.newFolder()
             .toPath();
         jar(game.resolve("mods/a-unsupported.jar"), "{\"id\":\"voxy\"}");
-        Path external = game.resolve("mods/z-voxy-0.2.16-beta+1.21.11.jar");
+        Path external = game.resolve("mods/z-voxy-0.2.21-beta.jar");
         Files.copy(Paths.get(configured), external);
         Path found = VoxyJarLocator.find(game);
         assertEquals(external, found);

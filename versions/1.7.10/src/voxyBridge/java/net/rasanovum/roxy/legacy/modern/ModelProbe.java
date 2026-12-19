@@ -10,8 +10,7 @@ import javax.imageio.ImageIO;
 
 import org.lwjgl.system.MemoryUtil;
 
-/** Runs the original six-view baker with actual GTNH geometry and exports its colour/depth results. */
-public final class ModelProbe {
+public class ModelProbe {
 
     private ModelProbe() {}
 

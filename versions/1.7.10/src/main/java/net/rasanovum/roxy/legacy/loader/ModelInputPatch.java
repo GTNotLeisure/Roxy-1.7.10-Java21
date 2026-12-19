@@ -6,8 +6,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
-/** Adapts the modern Minecraft model input and legacy face-lighting convention. */
-final class ModelInputPatch implements Opcodes {
+public class ModelInputPatch implements Opcodes {
 
     private static final String BAKERY = "me/cortex/voxy/client/core/model/bakery/";
     private static final String MODEL = "me/cortex/voxy/client/core/model/";
@@ -18,6 +17,7 @@ final class ModelInputPatch implements Opcodes {
     private ModelInputPatch() {}
 
     static byte[] apply(String name, byte[] input) {
+        if (name.equals("me.cortex.voxy.client.core.RenderProperties")) return adaptDepth(input);
         if (name.equals(MESHER.replace('/', '.'))) return adaptBoundaryLighting(input);
         if (name.equals("me.cortex.voxy.client.core.model.ModelFactory")) return adaptLighting(input);
         if (name.equals((BAKERY + "SoftwareRasterizer").replace('/', '.'))) return adaptMaterialColour(input);
@@ -55,15 +55,16 @@ final class ModelInputPatch implements Opcodes {
                 }
                 if (method.equals("bakeBlockModel") || method.equals("bakeFluidState")) {
                     mv.visitCode();
-                    mv.visitVarInsn(ALOAD, 0);
-                    mv.visitFieldInsn(
-                        GETFIELD,
-                        BAKERY + "SoftwareModelTextureBakery",
-                        "vc",
-                        "L" + BAKERY + "ReuseVertexConsumer;");
+                    for (String buffer : new String[] { "opaqueVC", "translucentVC" }) {
+                        mv.visitVarInsn(ALOAD, 0);
+                        mv.visitFieldInsn(
+                            GETFIELD,
+                            BAKERY + "SoftwareModelTextureBakery",
+                            buffer,
+                            "L" + BAKERY + "ReuseVertexConsumer;");
+                    }
                     mv.visitVarInsn(ALOAD, 1);
-                    mv.visitVarInsn(ALOAD, 2);
-                    if (method.equals("bakeFluidState")) mv.visitVarInsn(ILOAD, 3);
+                    if (method.equals("bakeFluidState")) mv.visitVarInsn(ILOAD, 2);
                     else mv.visitInsn(ICONST_M1);
                     mv.visitMethodInsn(
                         INVOKESTATIC,
@@ -71,13 +72,13 @@ final class ModelInputPatch implements Opcodes {
                         "append",
                         "(L" + BAKERY
                             + "ReuseVertexConsumer;L"
+                            + BAKERY
+                            + "ReuseVertexConsumer;L"
                             + BRIDGE
-                            + "BlockState;L"
-                            + BRIDGE
-                            + "PlatformTypes$Layer;I)V",
+                            + "BlockState;I)V",
                         false);
                     mv.visitInsn(RETURN);
-                    mv.visitMaxs(4, method.equals("bakeFluidState") ? 4 : 3);
+                    mv.visitMaxs(4, method.equals("bakeFluidState") ? 3 : 2);
                     mv.visitEnd();
                     return null;
                 }
@@ -85,6 +86,34 @@ final class ModelInputPatch implements Opcodes {
             }
         }, 0);
         return writer.toByteArray();
+    }
+
+    // The legacy host uses conventional OpenGL depth and captured atlas colours.
+    private static byte[] adaptDepth(byte[] input) {
+        ClassWriter output = new ClassWriter(0);
+        new ClassReader(input).accept(new ClassVisitor(ASM9, output) {
+
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String desc, String signature,
+                String[] exceptions) {
+                if (name.equals("useReverseZ") || name.equals("irisUseBlockAtlasUv")) return null;
+                MethodVisitor method = super.visitMethod(access, name, desc, signature, exceptions);
+                if (!name.equals("getRenderProperties")) return method;
+                String owner = "me/cortex/voxy/client/core/RenderProperties";
+                method.visitCode();
+                method.visitTypeInsn(NEW, owner);
+                method.visitInsn(DUP);
+                method.visitInsn(ICONST_0);
+                method.visitInsn(ICONST_0);
+                method.visitInsn(ICONST_0);
+                method.visitMethodInsn(INVOKESPECIAL, owner, "<init>", "(ZZZ)V", false);
+                method.visitInsn(ARETURN);
+                method.visitMaxs(5, 0);
+                method.visitEnd();
+                return null;
+            }
+        }, 0);
+        return output.toByteArray();
     }
 
     private static byte[] adaptMaterialColour(byte[] input) {
@@ -96,7 +125,7 @@ final class ModelInputPatch implements Opcodes {
             public MethodVisitor visitMethod(int access, String name, String desc, String signature,
                 String[] exceptions) {
                 MethodVisitor method = super.visitMethod(access, name, desc, signature, exceptions);
-                if (!name.equals("rasterPixel") || !desc.equals("(IFFF)V")) return method;
+                if (!name.equals("rasterPixel") || !desc.equals("(IFFFF)V")) return method;
                 return new MethodVisitor(ASM9, method) {
 
                     @Override

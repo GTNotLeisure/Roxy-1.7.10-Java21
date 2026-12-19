@@ -1,7 +1,6 @@
 package net.rasanovum.roxy.legacy.loader;
 
-/** Reports the actual failure instead of suggesting a Java upgrade for every exception. */
-public final class LoadDiagnostics {
+public class LoadDiagnostics {
 
     private LoadDiagnostics() {}
 
@@ -9,7 +8,7 @@ public final class LoadDiagnostics {
         Throwable cause = error;
         for (int depth = 0; cause != null && depth < 16; depth++) {
             if (cause instanceof UnsupportedClassVersionError) {
-                return "The JVM rejected a class version. External Voxy requires Java 21+. This game reports Java "
+                return "The JVM rejected a class version. External Voxy requires Java 25+. This game reports Java "
                     + System.getProperty("java.version")
                     + ". "
                     + detail(cause);

@@ -1,7 +1,6 @@
 package net.rasanovum.roxy.legacy.bridge;
 
-/** The small mapping ABI needed by Voxy's original Mipper, implemented for legacy states. */
-public final class LegacyMapper {
+public class LegacyMapper {
 
     private final int[] opacities;
 

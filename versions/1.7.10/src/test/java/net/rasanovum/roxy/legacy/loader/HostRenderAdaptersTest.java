@@ -38,15 +38,15 @@ public class HostRenderAdaptersTest {
         Field distance = game.getField("renderDistance");
         int previous = distance.getInt(null);
         try {
-            Object options = game.getField("field_1690")
+            Object options = game.getField("options")
                 .get(
-                    game.getMethod("method_1551")
+                    game.getMethod("getInstance")
                         .invoke(null));
             Method get = options.getClass()
-                .getMethod("method_42503");
+                .getMethod("renderDistance");
             Object option = get.invoke(options);
             Method value = option.getClass()
-                .getMethod("method_41753");
+                .getMethod("get");
             for (int chunks : new int[] { 8, 32, 4 }) {
                 distance.setInt(null, chunks);
                 assertSame(option, get.invoke(options));

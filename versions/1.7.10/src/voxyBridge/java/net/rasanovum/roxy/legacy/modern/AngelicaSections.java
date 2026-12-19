@@ -6,12 +6,10 @@ import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
 import java.util.Collection;
 
-import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import me.cortex.voxy.client.core.rendering.ChunkBoundRenderer;
+import me.cortex.voxy.client.core.rendering.bounding.StreamedBoundStore;
 
-/** Supplies Voxy's near-terrain occlusion boxes from sections Angelica has actually built. */
-public final class AngelicaSections {
+public class AngelicaSections {
 
     private final Method instance;
     private final Method manager;
@@ -36,7 +34,7 @@ public final class AngelicaSections {
             .asType(MethodType.methodType(long.class, Object.class));
     }
 
-    public void sync(ChunkBoundRenderer bounds) throws ReflectiveOperationException {
+    public void sync(StreamedBoundStore bounds) throws ReflectiveOperationException {
         next.clear();
         Object renderer = instance.invoke(null);
         Object sectionManager = renderer == null ? null : manager.invoke(renderer);
@@ -52,14 +50,9 @@ public final class AngelicaSections {
                 throw new ReflectiveOperationException(failure);
             }
         }
-        for (LongIterator it = previous.iterator(); it.hasNext();) {
-            long pos = it.nextLong();
-            if (!next.contains(pos)) bounds.removeSection(pos);
-        }
-        for (LongIterator it = next.iterator(); it.hasNext();) {
-            long pos = it.nextLong();
-            if (!previous.contains(pos)) bounds.addSection(pos);
-        }
+        if (previous.equals(next)) return;
+        bounds.reset();
+        for (var it = next.iterator(); it.hasNext();) bounds.put(it.nextLong());
         LongOpenHashSet spare = previous;
         previous = next;
         next = spare;

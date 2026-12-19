@@ -3,8 +3,7 @@ package net.rasanovum.roxy.legacy.shader;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Modern shader biome names resolved against the host's legacy biome definitions. */
-public final class ShaderBiomeAliases {
+public class ShaderBiomeAliases {
 
     private ShaderBiomeAliases() {}
 

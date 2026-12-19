@@ -5,8 +5,7 @@ import net.rasanovum.roxy.legacy.shader.ShaderHooks;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
-/** Uses Angelica's existing material mappings, including its legacy metadata conversion. */
-public final class ShaderMaterials {
+public class ShaderMaterials {
 
     public static final ShaderMaterials INSTANCE = new ShaderMaterials();
 

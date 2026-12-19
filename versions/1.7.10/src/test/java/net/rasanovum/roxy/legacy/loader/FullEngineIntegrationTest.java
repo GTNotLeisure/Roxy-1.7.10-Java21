@@ -25,16 +25,16 @@ public class FullEngineIntegrationTest {
             Paths.get(configured),
             Files.createTempDirectory("roxy-height-"))) {
             Class<?> game = loader.loadClass("net.rasanovum.roxy.legacy.modern.PlatformGame");
-            Object world = game.getField("field_1687")
+            Object world = game.getField("level")
                 .get(
-                    game.getMethod("method_1551")
+                    game.getMethod("getInstance")
                         .invoke(null));
-            // These are the exact intermediary calls in the pinned VoxyRenderSystem constructor.
+            // These are the official calls in the pinned VoxyRenderSystem constructor.
             int min = (Integer) world.getClass()
-                .getMethod("method_32891")
+                .getMethod("getMinSectionY")
                 .invoke(world);
             int max = (Integer) world.getClass()
-                .getMethod("method_31597")
+                .getMethod("getMaxSectionY")
                 .invoke(world);
             assertEquals(0, min);
             assertEquals(16, max);

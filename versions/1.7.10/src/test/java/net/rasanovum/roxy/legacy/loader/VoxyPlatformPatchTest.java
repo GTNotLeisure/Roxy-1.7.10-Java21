@@ -8,7 +8,7 @@ public class VoxyPlatformPatchTest {
 
     @Test
     public void mapsExactOwnersArraysAndNestedGenericDescriptors() {
-        String block = "net/minecraft/class_2680";
+        String block = "net/minecraft/world/level/block/state/BlockState";
         String state = VoxyPlatformPatch.BRIDGE + "BlockState";
         assertEquals(state, VoxyPlatformPatch.mapConstant(block));
         assertEquals(
@@ -17,7 +17,7 @@ public class VoxyPlatformPatchTest {
         assertEquals(
             "L" + state + "<Ljava/lang/String;>;",
             VoxyPlatformPatch.mapConstant("L" + block + "<Ljava/lang/String;>;"));
-        String other = "net/minecraft/class_26800";
+        String other = "net/minecraft/world/level/block/state/BlockState0";
         assertSame(other, VoxyPlatformPatch.mapConstant(other));
     }
 }

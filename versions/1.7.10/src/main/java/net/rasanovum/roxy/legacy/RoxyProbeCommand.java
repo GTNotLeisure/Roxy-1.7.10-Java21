@@ -19,7 +19,6 @@ import net.rasanovum.roxy.legacy.terrain.ModernTerrain;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-/** Client-local rendering controls and an explicit external binary diagnostic. */
 public class RoxyProbeCommand extends CommandBase {
 
     private static final Logger LOG = LogManager.getLogger("Roxy");
@@ -32,8 +31,8 @@ public class RoxyProbeCommand extends CommandBase {
     @Override
     public String getCommandUsage(ICommandSender sender) {
         return "/roxy config | status | report | on | off | hud | distance <8-"
-                + ModernTerrain.INSTANCE.maximumDistance()
-                + "> | reload | probe";
+            + ModernTerrain.INSTANCE.maximumDistance()
+            + "> | reload | probe";
     }
 
     @Override
@@ -51,7 +50,7 @@ public class RoxyProbeCommand extends CommandBase {
         if (arguments.length == 1 && "report".equals(arguments[0])) {
             try {
                 SupportReport
-                        .write(Minecraft.getMinecraft().mcDataDir.toPath(), terrain.isEnabled(), terrain.distance());
+                    .write(Minecraft.getMinecraft().mcDataDir.toPath(), terrain.isEnabled(), terrain.distance());
                 sender.addChatMessage(
                     new ChatComponentText("Support report saved: roxy/support-report.txt. Review before sharing."));
                 sender.addChatMessage(

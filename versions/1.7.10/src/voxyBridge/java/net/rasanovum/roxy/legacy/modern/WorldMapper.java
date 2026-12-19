@@ -16,8 +16,7 @@ import java.util.function.Consumer;
 
 import me.cortex.voxy.common.config.IMappingStorage;
 
-/** Legacy registry persistence adapter. Voxy owns the database, sections and mip hierarchy. */
-public final class WorldMapper {
+public class WorldMapper {
 
     private static final int FORMAT = 0x524d5031;
     private final IMappingStorage storage;
@@ -28,7 +27,7 @@ public final class WorldMapper {
     private Consumer<StateEntry> stateCallback;
     private Consumer<BiomeEntry> biomeCallback;
 
-    public static final class StateEntry {
+    public static class StateEntry {
 
         public final int id;
         public final BlockState state;
@@ -41,7 +40,7 @@ public final class WorldMapper {
         }
     }
 
-    public static final class BiomeEntry {
+    public static class BiomeEntry {
 
         public final int id;
         public final String biome;
@@ -180,6 +179,14 @@ public final class WorldMapper {
 
     public static boolean isAir(long voxel) {
         return getBlockId(voxel) == 0;
+    }
+
+    public static int isNotAirInt(long voxel) {
+        return isAir(voxel) ? 0 : 1;
+    }
+
+    public static long withBlock(long voxel, int block) {
+        return (voxel & (-1L << 47)) | ((long) block << 27);
     }
 
     public static int getBlockId(long voxel) {

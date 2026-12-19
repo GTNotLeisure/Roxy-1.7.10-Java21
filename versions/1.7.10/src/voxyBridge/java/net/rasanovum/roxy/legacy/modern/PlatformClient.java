@@ -4,8 +4,7 @@ import static org.lwjgl.opengl.GL45C.*;
 
 import java.nio.file.Path;
 
-/** Fabric client services adapted to the legacy test client. */
-public final class PlatformClient {
+public class PlatformClient {
 
     private PlatformClient() {}
 
@@ -21,7 +20,7 @@ public final class PlatformClient {
         return false;
     }
 
-    public static final class Iris {
+    public static class Iris {
 
         public static final boolean IRIS_INSTALLED = false;
         public static final boolean SHADER_SUPPORT = false;
@@ -52,7 +51,7 @@ public final class PlatformClient {
         }
     }
 
-    public static final class GLState {
+    public static class GLState {
 
         public static void _activeTexture(int texture) {
             glActiveTexture(texture);
@@ -60,6 +59,38 @@ public final class PlatformClient {
 
         public static void _bindTexture(int texture) {
             glBindTexture(GL_TEXTURE_2D, texture);
+        }
+
+        public static void _blendEquationSeparate(int rgb, int alpha) {
+            glBlendEquationSeparate(rgb, alpha);
+        }
+
+        public static void _blendFuncSeparate(int src, int dst, int srcAlpha, int dstAlpha) {
+            glBlendFuncSeparate(src, dst, srcAlpha, dstAlpha);
+        }
+
+        public static void _depthFunc(int func) {
+            glDepthFunc(func);
+        }
+
+        public static void _depthMask(boolean enabled) {
+            glDepthMask(enabled);
+        }
+
+        public static void _disableBlend(int index) {
+            glDisablei(GL_BLEND, index);
+        }
+
+        public static void _disablePolygonOffset() {
+            glDisable(GL_POLYGON_OFFSET_FILL);
+        }
+
+        public static void _enableDepthTest() {
+            glEnable(GL_DEPTH_TEST);
+        }
+
+        public static void _glUseProgram(int program) {
+            glUseProgram(program);
         }
 
         public static void _glBindVertexArray(int array) {

@@ -9,8 +9,7 @@ import me.cortex.voxy.client.core.model.ModelQueries;
 import me.cortex.voxy.client.core.model.bakery.ReuseVertexConsumer;
 import me.cortex.voxy.client.core.model.bakery.SoftwareRasterizer;
 
-/** Supplies captured GTNH input to the external baker; no baking algorithm lives here. */
-public final class GeometryHooks {
+public class GeometryHooks {
 
     private GeometryHooks() {}
 
@@ -52,8 +51,9 @@ public final class GeometryHooks {
         rasterizer.setSamplerTexture(pixels, width, height);
     }
 
-    public static void append(ReuseVertexConsumer consumer, BlockState state, PlatformTypes.Layer layer, int face) {
+    public static void append(ReuseVertexConsumer opaque, ReuseVertexConsumer translucent, BlockState state, int face) {
         var input = state.input();
+        var consumer = input.translucent ? translucent : opaque;
         float[] data = input.fluidFaces != null && face >= 0 ? input.fluidFaces[face] : input.vertices;
         for (int i = 0; i < data.length; i += 6) {
             int metadata = (int) data[i + 5];

@@ -3,8 +3,9 @@ package net.rasanovum.roxy.legacy.modern;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-/** Reflection across the optional, parent-loaded Angelica API. */
-final class ShaderReflection {
+public class ShaderReflection {
+
+    private ShaderReflection() {}
 
     static Object field(Object owner, String name) {
         try {

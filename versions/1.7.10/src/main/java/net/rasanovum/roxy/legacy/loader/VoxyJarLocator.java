@@ -18,8 +18,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-/** Locates the separately installed Fabric mod by metadata, not its filename. */
-public final class VoxyJarLocator {
+public class VoxyJarLocator {
 
     private VoxyJarLocator() {}
 
@@ -40,7 +39,9 @@ public final class VoxyJarLocator {
         throw new IOException(
             "No external Voxy JAR found in " + root.resolve("mods")
                 + " or its 1.7.10 subfolder. "
-                + "Download Voxy 0.2.16-beta for MC 1.21.11 (Modrinth H3w2nVdU) and put the original JAR in mods. "
+                + "Download "
+                + VoxyRuntime.RELEASE
+                + " and put the original JAR in mods. "
                 + "Keep its original filename. The old roxy/voxy.jar location is also supported.");
     }
 

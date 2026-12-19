@@ -16,10 +16,10 @@ import java.util.zip.ZipFile;
 
 import net.rasanovum.roxy.legacy.bridge.LegacyMapper;
 
-/** Runs a deliberately bounded part of the user's original Voxy binary. */
-public final class VoxyRuntime implements Closeable {
+public class VoxyRuntime implements Closeable {
 
-    public static final String SUPPORTED_SHA256 = "7f8226cf64a4f5dc064e1075965714b718ac5f42fb28f826135a37c64e66e10b";
+    public static final String RELEASE = "Voxy 0.2.21-beta for MC 26.3 (Modrinth 5tsTC1sY)";
+    public static final String SUPPORTED_SHA256 = "b8c431af42cd100ada691df962ed37cb4bdfbc5a13a6159d344dff59348bbacc";
     private static final String MIPPER = "me.cortex.voxy.common.world.other.Mipper";
     private static final String SECTION_MIPPER = "me.cortex.voxy.common.voxelization.WorldVoxilizedSectionMipper";
     private static final String SECTION = "me.cortex.voxy.common.voxelization.VoxelizedSection";
@@ -40,7 +40,9 @@ public final class VoxyRuntime implements Closeable {
         } catch (NoSuchFileException missing) {
             throw new IOException(
                 "Missing external Voxy JAR: " + path
-                    + ". Put the original Voxy 0.2.16-beta for MC 1.21.11 (Modrinth H3w2nVdU) in mods and re-enter the world.",
+                    + ". Put the original "
+                    + RELEASE
+                    + " in mods and re-enter the world.",
                 missing);
         } catch (IOException unreadable) {
             throw new IOException(
@@ -50,7 +52,9 @@ public final class VoxyRuntime implements Closeable {
         if (!SUPPORTED_SHA256.equals(actualHash)) {
             throw new IOException(
                 "Unsupported Voxy JAR: " + path
-                    + ". Required: original Voxy 0.2.16-beta for MC 1.21.11 (Modrinth H3w2nVdU). SHA-256 found "
+                    + ". Required: original "
+                    + RELEASE
+                    + ". SHA-256 found "
                     + actualHash
                     + "; expected "
                     + SUPPORTED_SHA256

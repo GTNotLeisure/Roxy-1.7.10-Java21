@@ -6,8 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.rasanovum.roxy.legacy.bridge.LegacyModelInputs;
 
-/** Developer diagnostic. Passing this is not a claim that terrain rendering is integrated. */
-public final class ModernEngineProbe {
+public class ModernEngineProbe {
 
     private ModernEngineProbe() {}
 

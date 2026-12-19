@@ -28,7 +28,7 @@ public class VoxyRuntimeTest {
         } catch (IOException error) {
             String message = LoadDiagnostics.describe(error);
             assertTrue(message.contains("Unsupported Voxy JAR"));
-            assertTrue(message.contains("H3w2nVdU"));
+            assertTrue(message.contains("5tsTC1sY"));
             assertTrue(
                 message.contains(
                     invalid.toAbsolutePath()

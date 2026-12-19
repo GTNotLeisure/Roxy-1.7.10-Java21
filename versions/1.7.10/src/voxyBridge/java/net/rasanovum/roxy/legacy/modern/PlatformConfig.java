@@ -1,9 +1,9 @@
 package net.rasanovum.roxy.legacy.modern;
 
+import me.cortex.voxy.client.core.NormalRenderPipeline.FogMode;
 import me.cortex.voxy.client.core.SSAO;
 
-/** Legacy settings exposed through the original engine configuration ABI. */
-public final class PlatformConfig {
+public class PlatformConfig {
 
     public static final PlatformConfig CONFIG = new PlatformConfig();
     public boolean enabled = true;
@@ -14,6 +14,10 @@ public final class PlatformConfig {
     public float subDivisionSize = 32;
     public boolean useEnvironmentalFog = false;
     public boolean dontUseSodiumBuilderThreads = true;
+
+    public FogMode getFogMode() {
+        return useEnvironmentalFog ? FogMode.FOG : FogMode.OFF;
+    }
 
     public SSAO.SSAOMode getSSAOMode() {
         return SSAO.SSAOMode.AUTO;

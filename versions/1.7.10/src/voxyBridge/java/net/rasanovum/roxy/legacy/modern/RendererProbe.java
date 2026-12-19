@@ -7,8 +7,7 @@ import me.cortex.voxy.client.core.RenderResourceReuse;
 import me.cortex.voxy.client.core.VoxyRenderSystem;
 import me.cortex.voxy.client.core.gl.Capabilities;
 
-/** Constructs the actual GPU terrain pipeline. This diagnostic does not enable terrain rendering. */
-public final class RendererProbe {
+public class RendererProbe {
 
     private RendererProbe() {}
 

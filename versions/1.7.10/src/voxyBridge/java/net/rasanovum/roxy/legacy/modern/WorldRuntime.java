@@ -8,6 +8,8 @@ import me.cortex.voxy.common.config.compressors.ZSTDCompressor;
 import me.cortex.voxy.common.config.section.SectionSerializationStorage;
 import me.cortex.voxy.common.config.storage.other.CompressionStorageAdaptor;
 import me.cortex.voxy.common.config.storage.rocksdb.RocksDBStorageBackend;
+import me.cortex.voxy.common.thread.Service;
+import me.cortex.voxy.common.thread.ServiceManager;
 import me.cortex.voxy.common.thread.UnifiedServiceThreadPool;
 import me.cortex.voxy.common.voxelization.VoxelizedSection;
 import me.cortex.voxy.common.voxelization.WorldVoxilizedSectionMipper;
@@ -16,8 +18,7 @@ import me.cortex.voxy.common.world.WorldSection;
 import me.cortex.voxy.common.world.WorldUpdater;
 import me.cortex.voxy.common.world.service.SectionSavingService;
 
-/** Lifecycle adapter around the external world engine, reducer, serializer and RocksDB backend. */
-public final class WorldRuntime implements AutoCloseable {
+public class WorldRuntime implements AutoCloseable {
 
     public final WorldEngine engine;
     public final UnifiedServiceThreadPool pool;
@@ -100,10 +101,9 @@ public final class WorldRuntime implements AutoCloseable {
         // A renderer constructor can fail after registering a mesh service. Stop any such
         // orphan before shutting down the pool, otherwise it leaves the database locked.
         try {
-            var services = me.cortex.voxy.common.thread.ServiceManager.class.getDeclaredField("services");
+            var services = ServiceManager.class.getDeclaredField("services");
             services.setAccessible(true);
-            for (var service : (me.cortex.voxy.common.thread.Service[]) services.get(pool.serviceManager))
-                if (service.isLive()) service.shutdown();
+            for (var service : (Service[]) services.get(pool.serviceManager)) if (service.isLive()) service.shutdown();
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Could not close remaining Voxy services", error);
         }

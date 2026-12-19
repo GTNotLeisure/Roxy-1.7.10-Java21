@@ -7,7 +7,6 @@ import java.util.Map;
 
 import cpw.mods.fml.relauncher.IFMLLoadingPlugin;
 
-/** Installs only the legacy render-phase handoff; Voxy remains external. */
 @IFMLLoadingPlugin.MCVersion("1.7.10")
 @IFMLLoadingPlugin.SortingIndex(1001)
 @IFMLLoadingPlugin.TransformerExclusions({ "net.rasanovum.roxy.legacy.loader." })

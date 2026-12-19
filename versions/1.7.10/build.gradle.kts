@@ -1,13 +1,14 @@
+import com.gtnewhorizons.retrofuturagradle.mcp.InjectTagsTask
 import java.util.zip.ZipFile
 
 plugins {
     id("com.gtnewhorizons.gtnhconvention")
 }
 
-version = "0.4.4-gtnh-alpha"
+version = providers.gradleProperty("mod.version").getOrElse("0.4.4-gtnh-alpha")
 
 // The convention plugin otherwise captures a Git-derived version before this override.
-tasks.named<com.gtnewhorizons.retrofuturagradle.mcp.InjectTagsTask>("injectTags") {
+tasks.named<InjectTagsTask>("injectTags") {
     tags.put("VERSION", project.version.toString())
 }
 
@@ -18,10 +19,10 @@ voxyBridge.compileClasspath += sourceSets.main.get().output
 voxyBridge.compileClasspath += voxyCompileStubs.output
 
 tasks.named<JavaCompile>(voxyBridge.compileJavaTaskName) {
-    javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(21)) })
-    sourceCompatibility = "21"
-    targetCompatibility = "21"
-    options.release.set(21)
+    javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(25)) })
+    sourceCompatibility = "25"
+    targetCompatibility = "25"
+    options.release.set(25)
     doFirst {
         check(externalVoxy.isPresent && file(externalVoxy.get()).isFile) {
             "Supply the original external Voxy JAR with -ProxyVoxyJar=<path>; it is required to compile the bridge."
@@ -59,9 +60,15 @@ dependencies {
     testRuntimeOnly("org.joml:joml:1.10.8")
     testRuntimeOnly("it.unimi.dsi:fastutil:8.5.9")
     testRuntimeOnly("org.lwjgl:lwjgl:3.4.2")
-    testRuntimeOnly("org.lwjgl:lwjgl:3.4.2:natives-windows")
+    val platform = when {
+        System.getProperty("os.name").startsWith("Windows") -> "windows"
+        System.getProperty("os.name").startsWith("Mac") -> "macos"
+        else -> "linux"
+    }
+    val natives = "natives-$platform" + if (System.getProperty("os.arch") == "aarch64") "-arm64" else ""
+    testRuntimeOnly("org.lwjgl:lwjgl:3.4.2:$natives")
     testRuntimeOnly("org.lwjgl:lwjgl-zstd:3.4.2")
-    testRuntimeOnly("org.lwjgl:lwjgl-zstd:3.4.2:natives-windows")
+    testRuntimeOnly("org.lwjgl:lwjgl-zstd:3.4.2:$natives")
 }
 
 tasks.named<JavaCompile>("compileTestJava") {
@@ -72,7 +79,7 @@ tasks.withType<Test>().configureEach {
     // Forge's historical asm-all precedes ASM 9 in plain unit-test classpaths. GTNH uses RFB's modern ASM.
     classpath = classpath.filter { !it.name.startsWith("asm-all-") && !it.name.startsWith("asm-debug-all-") }
     dependsOn(voxyBridge.classesTaskName)
-    val testJava = providers.gradleProperty("roxyTestJava").getOrElse("21").toInt()
+    val testJava = providers.gradleProperty("roxyTestJava").getOrElse("25").toInt()
     javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(testJava)) })
     providers.gradleProperty("roxyVoxyJar").orNull?.let { systemProperty("roxy.voxyJar", it) }
     providers.gradleProperty("roxyAngelicaJar").orNull?.let { systemProperty("roxy.angelicaJar", it) }
@@ -86,7 +93,8 @@ val verifyNoBundledVoxy by tasks.registering {
     doLast {
         ZipFile(tasks.jar.get().archiveFile.get().asFile).use { zip ->
             val forbidden = zip.entries().asSequence().map { it.name }.filter {
-                it.startsWith("me/cortex/voxy/") || it.startsWith("assets/voxy/") || it.startsWith("net/minecraft/") || it.endsWith(".jar")
+                it.startsWith("me/cortex/voxy/") || it.startsWith("assets/voxy/") || it.startsWith("net/minecraft/") ||
+                    it.startsWith("com/mojang/") || it.endsWith(".jar")
             }.toList()
             check(forbidden.isEmpty()) { "External dependency content found in Roxy artifact: $forbidden" }
         }

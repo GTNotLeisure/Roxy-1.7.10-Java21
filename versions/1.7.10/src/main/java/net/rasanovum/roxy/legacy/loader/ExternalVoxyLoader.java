@@ -13,8 +13,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/** Experimental full-engine loader. External bytes are never included in a Roxy artifact. */
-public final class ExternalVoxyLoader extends URLClassLoader {
+public class ExternalVoxyLoader extends URLClassLoader {
 
     private static final String BRIDGE = "net.rasanovum.roxy.legacy.modern.";
     private int externalClasses;
@@ -25,7 +24,7 @@ public final class ExternalVoxyLoader extends URLClassLoader {
 
     private static URL[] urls(Path jar, Path cache) throws IOException {
         if (!VoxyRuntime.SUPPORTED_SHA256.equals(VoxyRuntime.sha256(jar))) {
-            throw new IOException("Full engine requires the pinned original Voxy 0.2.16-beta / 1.21.11 JAR");
+            throw new IOException("Full engine requires the pinned original " + VoxyRuntime.RELEASE + " JAR");
         }
         Path directory = cache.resolve(VoxyRuntime.SUPPORTED_SHA256);
         Files.createDirectories(directory);

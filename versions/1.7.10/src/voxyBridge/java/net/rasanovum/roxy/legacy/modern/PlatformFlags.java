@@ -1,12 +1,11 @@
 package net.rasanovum.roxy.legacy.modern;
 
-/** Platform switches normally supplied by Fabric's entrypoint. */
-public final class PlatformFlags {
+public class PlatformFlags {
 
     public static final boolean IS_MINE_IN_ABYSS = false;
     public static final boolean IS_IN_MINECRAFT = true;
     public static final boolean IS_DEDICATED_SERVER = false;
-    public static final String MOD_VERSION = "0.2.16-beta / Roxy GTNH bridge";
+    public static final String MOD_VERSION = "0.2.21-beta / Roxy GTNH bridge";
 
     private PlatformFlags() {}
 

@@ -2,8 +2,7 @@ package net.rasanovum.roxy.legacy.modern;
 
 import static org.lwjgl.opengl.GL45C.*;
 
-/** Restores core-profile state after external-engine operations; no deprecated attribute-stack calls. */
-public final class GlStateScope implements AutoCloseable {
+public class GlStateScope implements AutoCloseable {
 
     private final int program = glGetInteger(GL_CURRENT_PROGRAM);
     private final int active = glGetInteger(GL_ACTIVE_TEXTURE);
@@ -33,7 +32,7 @@ public final class GlStateScope implements AutoCloseable {
         0x80ef };
     private final int[] buffers = new int[targets.length];
     private static final int[] enableKeys = { GL_BLEND, GL_CULL_FACE, GL_DEPTH_TEST, GL_STENCIL_TEST, GL_SCISSOR_TEST,
-        GL_RASTERIZER_DISCARD, GL_FRAMEBUFFER_SRGB, GL_MULTISAMPLE };
+        GL_RASTERIZER_DISCARD, GL_POLYGON_OFFSET_FILL, GL_FRAMEBUFFER_SRGB, GL_MULTISAMPLE };
     private final boolean[] enabled = new boolean[enableKeys.length];
     private final int[] viewport = new int[4];
     private final int[] scissor = new int[4];
@@ -69,7 +68,7 @@ public final class GlStateScope implements AutoCloseable {
         this(false);
     }
 
-    GlStateScope(boolean builtinFrame) {
+    public GlStateScope(boolean builtinFrame) {
         this.builtinFrame = builtinFrame;
         textures = new int[Math.min(builtinFrame ? 12 : 32, glGetInteger(GL_MAX_TEXTURE_IMAGE_UNITS))][];
         samplers = new int[textures.length];

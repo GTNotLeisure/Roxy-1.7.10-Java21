@@ -1,23 +1,22 @@
 package net.rasanovum.roxy.legacy.modern;
 
-/** Resource identifier ABI used by the external shader include loader. */
 public record ResourceId(String namespace, String path) {
 
-    public static ResourceId method_60654(String id) {
+    public static ResourceId parse(String id) {
         int split = id.indexOf(':');
         return split < 0 ? new ResourceId("minecraft", id)
             : new ResourceId(id.substring(0, split), id.substring(split + 1));
     }
 
-    public static ResourceId method_60655(String namespace, String path) {
+    public static ResourceId fromNamespaceAndPath(String namespace, String path) {
         return new ResourceId(namespace, path);
     }
 
-    public String method_12836() {
+    public String getNamespace() {
         return namespace;
     }
 
-    public String method_12832() {
+    public String getPath() {
         return path;
     }
 

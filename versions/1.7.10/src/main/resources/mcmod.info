@@ -3,7 +3,7 @@
   "modList": [{
     "modid": "${modId}",
     "name": "${modName}",
-    "description": "Legacy terrain rendering compatibility for an external Voxy JAR. Requires Java 21+ and the separately supplied supported Voxy binary.",
+    "description": "Legacy terrain rendering compatibility for an external Voxy JAR. Requires Java 25+ and the separately supplied supported Voxy binary.",
     "version": "${modVersion}",
     "mcversion": "${minecraftVersion}",
     "url": "https://github.com/fenflow/Roxy",

@@ -30,12 +30,12 @@ import org.lwjgl.system.MemoryUtil;
 
 import me.cortex.voxy.client.core.IrisVoxyRenderPipeline;
 
-/** Adapts Angelica resources to the original external Voxy shader pipeline's data ABI. */
-public final class ShaderPipelineData {
+public class ShaderPipelineData {
 
     public IrisVoxyRenderPipeline thePipeline;
     public final int[] opaqueDrawTargets, translucentDrawTargets;
-    public final boolean renderToVanillaDepth, useViewportDims, skipShaderDepthHackFix;
+    public final boolean renderToVanillaDepth, useViewportDims, skipShaderDepthHackFix, useDynamicFarPlane,
+        deferTranslucency;
     public final float[] resolutionScale;
     public final String TAA;
     private final Object iris, patch;
@@ -61,6 +61,8 @@ public final class ShaderPipelineData {
         renderToVanillaDepth = (Boolean) call(patch, "emitToVanillaDepth");
         useViewportDims = (Boolean) call(patch, "useViewportDims");
         skipShaderDepthHackFix = (Boolean) call(patch, "skipShaderDepthHackFix");
+        useDynamicFarPlane = (Boolean) call(patch, "useDynamicFarPlane");
+        deferTranslucency = (Boolean) call(patch, "deferedTranslucentRendering");
         resolutionScale = (float[]) call(patch, "getRenderScale");
         TAA = (String) call(patch, "getTAAShift");
         uniforms = uniforms();

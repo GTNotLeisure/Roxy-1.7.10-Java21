@@ -8,8 +8,7 @@ import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Redirects platform types in the user's binary, without copying its implementations. */
-final class VoxyPlatformPatch {
+public class VoxyPlatformPatch {
 
     static final String BRIDGE = "net/rasanovum/roxy/legacy/modern/";
     private static final Map<String, String> TYPES = new LinkedHashMap<String, String>();
@@ -20,56 +19,59 @@ final class VoxyPlatformPatch {
         TYPES.put("me/cortex/voxy/common/world/other/Mapper", BRIDGE + "WorldMapper");
         TYPES.put("me/cortex/voxy/commonImpl/VoxyCommon", BRIDGE + "PlatformFlags");
         TYPES.put("me/cortex/voxy/common/Logger", BRIDGE + "PlatformLog");
-        TYPES.put("net/minecraft/class_2680", BRIDGE + "BlockState");
-        TYPES.put("net/minecraft/class_2960", BRIDGE + "ResourceId");
-        platform("net/minecraft/class_4587$class_4665", "Pose");
-        platform("net/minecraft/class_4587", "PoseStack");
-        platform("net/minecraft/class_4588", "VertexConsumer");
-        platform("net/minecraft/class_11515", "Layer");
-        platform("net/minecraft/class_2248", "Block");
-        platform("net/minecraft/class_2404", "LiquidBlock");
-        platform("net/minecraft/class_2397", "LeavesBlock");
-        platform("net/minecraft/class_2510", "StairBlock");
-        platform("net/minecraft/class_3610", "Fluid");
-        platform("net/minecraft/class_4696", "Layers");
-        platform("net/minecraft/class_2350", "Direction");
-        platform("net/caffeinemc/mods/sodium/api/util/ColorMixer", "ColorMixer");
+        TYPES.put("net/minecraft/world/level/block/state/BlockState", BRIDGE + "BlockState");
+        TYPES.put("net/minecraft/resources/Identifier", BRIDGE + "ResourceId");
+        TYPES.put("net/minecraft/util/ARGB", BRIDGE + "ColourSpace");
         TYPES.put("net/caffeinemc/mods/sodium/client/util/color/ColorSRGB", BRIDGE + "ColourSpace");
-        TYPES.put("net/minecraft/class_9848", BRIDGE + "ColourSpace");
-        platform("net/minecraft/class_2338", "Position");
-        platform("net/minecraft/class_3532", "MathHelper");
-        platform("net/minecraft/class_1922", "BlockGetter");
-        platform("net/minecraft/class_1920", "TintGetter");
-        platform("net/minecraft/class_6539", "ColorResolver");
-        platform("net/minecraft/class_322", "BlockColor");
-        platform("net/minecraft/class_2586", "BlockEntity");
-        platform("net/minecraft/class_3568", "LightEngine");
-        platform("net/minecraft/class_1944", "LightLayer");
-        TYPES.put("net/minecraft/class_310", BRIDGE + "PlatformGame");
-        game("315", "Options");
-        game("7172", "Option");
-        game("9779", "Timer");
-        game("4184", "Camera");
-        game("761", "LevelRenderer");
-        game("757", "Renderer");
-        game("638", "World");
-        game("1044", "Texture");
-        game("1059", "Atlas");
-        game("1060", "Textures");
-        game("2561", "Text");
-        game("5250", "PlainText");
-        game("7594", "Chat");
-        game("5321", "Key");
-        game("1959", "Biome");
-        game("1972", "Biomes");
-        game("7924", "Registries");
-        game("6880$class_6883", "Holder");
-        game("2378", "Registry");
-        game("5455", "RegistryAccess");
-        game("7922", "BlockRegistry");
-        game("7923", "Builtins");
-        game("324", "Colours");
-        game("2361", "ColourIds");
+        platform("net/caffeinemc/mods/sodium/api/util/ColorMixer", "ColorMixer");
+        platform("com/mojang/blaze3d/vertex/PoseStack$Pose", "Pose");
+        platform("com/mojang/blaze3d/vertex/PoseStack", "PoseStack");
+        platform("com/mojang/blaze3d/vertex/VertexConsumer", "VertexConsumer");
+        platform("net/minecraft/client/renderer/chunk/ChunkSectionLayer", "Layer");
+        platform("net/minecraft/world/level/block/Block", "Block");
+        platform("net/minecraft/world/level/block/LiquidBlock", "LiquidBlock");
+        platform("net/minecraft/world/level/block/StairBlock", "StairBlock");
+        platform("net/minecraft/world/level/material/FluidState", "Fluid");
+        platform("net/minecraft/core/Direction", "Direction");
+        platform("net/minecraft/core/BlockPos", "Position");
+        platform("net/minecraft/util/Mth", "MathHelper");
+        platform("net/minecraft/client/renderer/block/BlockAndTintGetter", "TintGetter");
+        platform("net/minecraft/world/level/ColorResolver", "ColorResolver");
+        platform("net/minecraft/client/color/block/BlockTintSource", "BlockColor");
+        platform("net/minecraft/world/level/block/entity/BlockEntity", "BlockEntity");
+        platform("net/minecraft/world/level/lighting/LevelLightEngine", "LightEngine");
+        platform("net/minecraft/world/level/LightLayer", "LightLayer");
+        platform("net/minecraft/world/level/CardinalLighting", "CardinalLighting");
+        platform("net/minecraft/tags/BlockTags", "BlockTags");
+        platform("net/minecraft/tags/TagKey", "TagKey");
+        TYPES.put("net/minecraft/client/Minecraft", BRIDGE + "PlatformGame");
+        game("client/Options", "Options");
+        game("client/OptionInstance", "Option");
+        game("client/renderer/LevelRenderer", "LevelRenderer");
+        game("client/renderer/GameRenderer", "Renderer");
+        game("client/renderer/state/GameRenderState", "GameRenderState");
+        game("client/renderer/state/level/LevelRenderState", "LevelRenderState");
+        game("client/renderer/state/level/CameraRenderState", "CameraRenderState");
+        game("client/multiplayer/ClientLevel", "World");
+        game("client/renderer/texture/AbstractTexture", "Texture");
+        game("client/renderer/texture/TextureAtlas", "Atlas");
+        game("client/renderer/texture/TextureManager", "Textures");
+        game("network/chat/Component", "Text");
+        game("network/chat/MutableComponent", "PlainText");
+        game("client/gui/Gui", "Gui");
+        game("client/multiplayer/chat/ChatListener", "Chat");
+        game("resources/ResourceKey", "Key");
+        game("world/level/biome/Biome", "Biome");
+        game("world/level/biome/Biomes", "Biomes");
+        game("core/registries/Registries", "Registries");
+        game("core/Holder$Reference", "Holder");
+        game("core/Registry", "Registry");
+        game("core/RegistryAccess", "RegistryAccess");
+        game("client/color/block/BlockColors", "Colours");
+        game("client/resources/model/ModelManager", "ModelManager");
+        game("client/renderer/block/FluidStateModelSet", "FluidModels");
+        game("client/renderer/block/FluidModel", "FluidModel");
+        game("client/renderer/block/FluidRenderer", "FluidRenderer");
         TYPES.put("me/cortex/voxy/client/VoxyClient", BRIDGE + "PlatformClient");
         TYPES.put("me/cortex/voxy/client/core/rendering/util/LightMapHelper", BRIDGE + "PlatformLightmap");
         TYPES.put("me/cortex/voxy/client/config/VoxyConfig", BRIDGE + "PlatformConfig");
@@ -84,7 +86,7 @@ final class VoxyPlatformPatch {
             "net/coderbot/iris/shaderpack/include/AbsolutePackPath");
         TYPES.put("me/cortex/voxy/client/core/util/IrisUtil", BRIDGE + "PlatformClient$Iris");
         TYPES.put("net/fabricmc/loader/api/FabricLoader", BRIDGE + "PlatformClient$Fabric");
-        TYPES.put("com/mojang/blaze3d/opengl/GlStateManager", BRIDGE + "PlatformClient$GLState");
+        TYPES.put("com/mojang/renderpearl/backend/opengl/GlStateManager", BRIDGE + "PlatformClient$GLState");
         TYPES.put("net/caffeinemc/mods/sodium/client/util/FogParameters", BRIDGE + "PlatformClient$Fog");
     }
 
@@ -92,8 +94,8 @@ final class VoxyPlatformPatch {
         TYPES.put(original, BRIDGE + "PlatformTypes$" + nested);
     }
 
-    private static void game(String number, String nested) {
-        TYPES.put("net/minecraft/class_" + number, BRIDGE + "PlatformGame$" + nested);
+    private static void game(String name, String nested) {
+        TYPES.put("net/minecraft/" + name, BRIDGE + "PlatformGame$" + nested);
     }
 
     private VoxyPlatformPatch() {}

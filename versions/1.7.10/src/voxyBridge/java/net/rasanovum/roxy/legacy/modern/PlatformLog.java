@@ -3,8 +3,7 @@ package net.rasanovum.roxy.legacy.modern;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/** Keeps external diagnostics available without loading modern Minecraft GUI classes. */
-public final class PlatformLog {
+public class PlatformLog {
 
     private static final Logger LOG = Logger.getLogger("Roxy/Voxy");
 

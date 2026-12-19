@@ -13,8 +13,7 @@ import me.cortex.voxy.client.core.rendering.hierachical.HierarchicalOcclusionTra
 import me.cortex.voxy.client.core.rendering.hierachical.NodeCleaner;
 import me.cortex.voxy.client.iris.IrisVoxyRenderPipelineData;
 
-/** Selects Voxy's original normal or shader pipeline, supplying the legacy Iris adapter. */
-public final class ShaderPipelineFactory {
+public class ShaderPipelineFactory {
 
     public static ShaderPipelineData current;
 

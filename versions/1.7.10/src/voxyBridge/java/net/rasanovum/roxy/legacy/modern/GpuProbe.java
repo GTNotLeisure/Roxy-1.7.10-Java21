@@ -7,8 +7,7 @@ import me.cortex.voxy.client.core.gl.GlBuffer;
 import me.cortex.voxy.client.core.gl.shader.Shader;
 import me.cortex.voxy.client.core.gl.shader.ShaderType;
 
-/** Executes and checks an original external Voxy compute shader in the game's GL context. */
-public final class GpuProbe {
+public class GpuProbe {
 
     private GpuProbe() {}
 

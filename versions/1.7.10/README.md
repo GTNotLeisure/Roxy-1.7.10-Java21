@@ -13,10 +13,10 @@ See [validation](VALIDATION.md) for evidence and remaining coverage gaps.
 
 ## Install
 
-1. Use the **Java 17–26 edition of GTNH 2.9.0-beta-3**, running **Java 21 or newer**,
+1. Use the **Java 17–26 edition of GTNH 2.9.0-beta-3**, running **Java 25 or newer**,
    with **Angelica 2.2.10** and the pack's LWJGL3ify installation.
 2. Remove older Roxy JARs and put `roxy-0.4.4-gtnh-alpha.jar` in `.minecraft/mods`.
-3. Obtain the original [Voxy 0.2.16-beta for Minecraft 1.21.11](https://modrinth.com/mod/voxy/version/H3w2nVdU)
+3. Obtain the original [Voxy 0.2.21-beta for Minecraft 26.3](https://modrinth.com/mod/voxy/version/5tsTC1sY)
    separately and put it in the same `mods` folder. Keep its original filename.
 4. Launch the game, enter a world, and explore. Voxy
    starts automatically and retains observed terrain after you leave an area.
@@ -25,14 +25,14 @@ See [validation](VALIDATION.md) for evidence and remaining coverage gaps.
 ```text
 .minecraft/mods/
   roxy-0.4.4-gtnh-alpha.jar
-  voxy-0.2.16-beta+1.21.11.jar
+  voxy-0.2.21-beta.jar
 ```
 
 Roxy identifies Voxy by its Fabric mod ID in `mods` or `mods/1.7.10`, then verifies
 the binary. The old `roxy/voxy.jar` location remains a fallback. No renaming is
-required. Only Modrinth version `H3w2nVdU` is accepted; its SHA-256 is:
+required. Only Modrinth version `5tsTC1sY` is accepted; its SHA-256 is:
 
-`7f8226cf64a4f5dc064e1075965714b718ac5f42fb28f826135a37c64e66e10b`
+`b8c431af42cd100ada691df962ed37cb4bdfbc5a13a6159d344dff59348bbacc`
 
 Use a GPU/driver supporting Voxy's modern compute and direct-state-access OpenGL
 requirements. Live tests used an NVIDIA RTX 3060 with OpenGL 4.6 on Windows 11.
@@ -145,7 +145,7 @@ GTNH, Angelica and the game atlas require additional memory.
 | GTNHLib / Hodgepodge | 0.11.46 / 2.7.196 |
 | EndlessIDs | 1.7.4, including 16-bit metadata |
 | LWJGL3ify / LWJGL | 3.0.31 / 3.4.2 |
-| Automated test runtimes | Java 21.0.13 and 25.0.5 |
+| Automated test runtime for Voxy 0.2.21-beta | Java 25 |
 | Live game runtime | Java 25.0.5 |
 
 - Tile-entity-dependent appearances, animated special renderers, connected
@@ -171,12 +171,12 @@ Run `/roxy report` after reproducing the issue, before closing the game. It save
 `.minecraft/roxy/support-report.txt` locally and replaces the previous report.
 Nothing uploads automatically. Include your **GTNH version OR, for another
 modpack, its name/version and full mod list with versions**. Development and live
-testing target GTNH; other Minecraft 1.7.10 packs running Java 21+ may use the
+testing target GTNH; other Minecraft 1.7.10 packs running Java 25+ may use the
 backport with its required dependencies, but are not automatically validated.
 
 `/roxy status` and `logs/fml-client-latest.log` report the real failure. A missing
 Voxy JAR is not a Java version problem. `UnsupportedClassVersionError` means the
-launcher must select Java 21+; merely installing a newer runtime is insufficient.
+launcher must select Java 25+; merely installing a newer runtime is insufficient.
 An unsupported binary error means the exact external release above is required.
 
 Developer commands `/roxy engineprobe`, `/roxy modelprobe`, and
@@ -196,11 +196,11 @@ This describes the technical distribution boundary; it is not permission from
 Voxy's author or a legal guarantee. Voxy remains subject to its own license.
 
 This directory is an independent Gradle build; the root project is modern Roxy.
-Use JDK 25 for Gradle with JDK 8 and 21 available as compiler toolchains:
+Use JDK 25 for Gradle with JDK 8 available for the legacy toolchain:
 
 ```powershell
-.\gradlew.bat build '-ProxyVoxyJar=C:/path/to/voxy-0.2.16-beta+1.21.11.jar'
-.\gradlew.bat test '-ProxyTestJava=25' '-ProxyVoxyJar=C:/path/to/voxy-0.2.16-beta+1.21.11.jar'
+.\gradlew.bat build '-ProxyVoxyJar=C:/path/to/voxy-0.2.21-beta.jar'
+.\gradlew.bat test '-ProxyTestJava=25' '-ProxyVoxyJar=C:/path/to/voxy-0.2.21-beta.jar'
 ```
 
 The external JAR is required to compile the bridge and run integration tests; no
