@@ -1,0 +1,7 @@
+roxy.config.title=Roxy — Distant Terrain
+roxy.config.enabled=Render distant terrain
+roxy.config.enabled.tooltip=Start or stop Voxy rendering and terrain capture. Existing cached terrain is kept.
+roxy.config.distanceChunks=View distance (chunks)
+roxy.config.distanceChunks.tooltip=One chunk is 16 blocks. With Chunker, a longer view can also increase automatic terrain generation up to the world limit.
+roxy.config.hud=Show status overlay
+roxy.config.hud.tooltip=Show captured sections, queued chunks and view distance while playing. F3 still shows detailed statistics when this is off.

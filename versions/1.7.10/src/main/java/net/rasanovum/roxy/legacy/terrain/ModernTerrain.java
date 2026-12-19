@@ -4,11 +4,14 @@ import java.lang.reflect.Method;
 import java.nio.FloatBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -23,11 +26,16 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.EmptyChunk;
+import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.event.world.ChunkEvent;
+import net.minecraftforge.event.world.WorldEvent;
+import net.rasanovum.roxy.legacy.RoxyConfig;
+import net.rasanovum.roxy.legacy.RoxyGuiFactory;
+import net.rasanovum.roxy.legacy.RoxyLegacy;
 import net.rasanovum.roxy.legacy.bridge.ConnectedTextures;
 import net.rasanovum.roxy.legacy.bridge.LegacyMapper;
 import net.rasanovum.roxy.legacy.bridge.LegacyModelInputs;
@@ -35,6 +43,8 @@ import net.rasanovum.roxy.legacy.bridge.ObservedModelStore;
 import net.rasanovum.roxy.legacy.bridge.VisualConnections;
 import net.rasanovum.roxy.legacy.loader.ExternalVoxyLoader;
 import net.rasanovum.roxy.legacy.loader.LoadDiagnostics;
+import net.rasanovum.roxy.legacy.loader.RenderBackendGuard;
+import net.rasanovum.roxy.legacy.loader.SupportReport;
 import net.rasanovum.roxy.legacy.loader.VoxyJarLocator;
 import net.rasanovum.roxy.legacy.shader.ShaderHooks;
 
@@ -43,6 +53,9 @@ import org.apache.logging.log4j.Logger;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
+import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
+
+import cpw.mods.fml.client.event.ConfigChangedEvent.OnConfigChangedEvent;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
@@ -50,7 +63,7 @@ import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 
 /** Experimental client lifecycle for the actual external Voxy renderer. */
-public final class ModernTerrain implements IResourceManagerReloadListener {
+public class ModernTerrain implements IResourceManagerReloadListener {
 
     public static final ModernTerrain INSTANCE = new ModernTerrain();
     private static final Logger LOG = LogManager.getLogger("Roxy");
@@ -64,11 +77,10 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
     private final Map<Long, int[]> missingBorders = new HashMap<Long, int[]>();
     private final Map<Long, int[]> contextBorders = new HashMap<Long, int[]>();
     private ObservedModelStore observedModels;
-    private final java.util.Set<Block> unsafeProperties = java.util.Collections
-        .newSetFromMap(new IdentityHashMap<Block, Boolean>());
+    private final Set<Block> unsafeProperties = Collections.newSetFromMap(new IdentityHashMap<>());
     private final Map<Integer, Integer> biomes = new HashMap<Integer, Integer>();
     private final CaptureQueue<ObservedChunk> queue = new CaptureQueue<ObservedChunk>();
-    private final Map<Long, Long> captured = new java.util.concurrent.ConcurrentHashMap<Long, Long>();
+    private final Map<Long, Long> captured = new ConcurrentHashMap<>();
     private final Map<Long, Integer> dirty = new LinkedHashMap<Long, Integer>();
     // Keep only sections that have needed live updates. 256 packed sections occupy at most 8 MiB.
     private final Long2ObjectLinkedOpenHashMap<RecentSection> recent = new Long2ObjectLinkedOpenHashMap<RecentSection>();
@@ -80,10 +92,10 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
     private long ticks;
     private int sections;
     private boolean enabled;
-    private Configuration config;
-    private boolean hud;
+    private boolean openConfig;
     private Object shaderPipeline;
-    private int distanceChunks = 64;
+    private int maximumDistance;
+    private int distanceChunks;
     private String failure;
     private boolean renderedThisFrame;
     private final FloatBuffer matrixBuffer = BufferUtils.createFloatBuffer(16);
@@ -95,17 +107,9 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
     private ModernTerrain() {}
 
     public void initialize() {
-        config = new Configuration(
-            mc.mcDataDir.toPath()
-                .resolve("config/roxy.cfg")
-                .toFile());
-        config.load();
-        enabled = config
-            .getBoolean("enabled", "voxy", true, "Render distant terrain using the separate external Voxy JAR.");
-        distanceChunks = config
-            .getInt("distanceChunks", "voxy", 64, 8, 128, "Maximum Voxy terrain distance in chunks.");
-        hud = config.getBoolean("hud", "voxy", false, "Show Voxy status outside the debug screen.");
-        config.save();
+        // Chunker's distance bridge patches this limit and the command guard together.
+        maximumDistance = 128;
+        applySettings();
         MinecraftForge.EVENT_BUS.register(this);
         FMLCommonHandler.instance()
             .bus()
@@ -119,20 +123,49 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
     }
 
     public void setEnabled(boolean value) {
-        enabled = value;
+        RoxyConfig.enabled = value;
         failure = null;
-        if (!enabled) stop();
-        config.get("voxy", "enabled", true)
-            .set(enabled);
-        config.save();
+        saveSettings();
     }
 
     public void setDistance(int chunks) {
         if (chunks < 8 || chunks > 128) throw new IllegalArgumentException("Distance must be 8–128 chunks");
+        RoxyConfig.distanceChunks = chunks;
+        saveSettings();
+    }
+
+    public int maximumDistance() {
+        return maximumDistance;
+    }
+
+    public void toggleHud() {
+        RoxyConfig.hud = !RoxyConfig.hud;
+        saveSettings();
+    }
+
+    public void openConfig() {
+        openConfig = true;
+    }
+
+    private void saveSettings() {
+        ConfigurationManager.save(RoxyConfig.class);
+        applySettings();
+    }
+
+    @SubscribeEvent
+    public void configChanged(OnConfigChangedEvent event) {
+        if (RoxyLegacy.ID.equals(event.modID)) applySettings();
+    }
+
+    private void applySettings() {
+        if (enabled != RoxyConfig.enabled) {
+            enabled = RoxyConfig.enabled;
+            failure = null;
+            if (!enabled) stop();
+        }
+        int chunks = Math.min(maximumDistance, RoxyConfig.distanceChunks);
+        if (distanceChunks == chunks) return;
         distanceChunks = chunks;
-        config.get("voxy", "distanceChunks", 64)
-            .set(chunks);
-        config.save();
         if (runtime != null) try {
             runtime.getClass()
                 .getMethod("setDistance", int.class)
@@ -140,13 +173,6 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
         } catch (Exception error) {
             fail(error);
         }
-    }
-
-    public void toggleHud() {
-        hud = !hud;
-        config.get("voxy", "hud", false)
-            .set(hud);
-        config.save();
     }
 
     public String status() {
@@ -186,7 +212,7 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
 
     private void start() throws Exception {
         if (mc.theWorld == null) return;
-        net.rasanovum.roxy.legacy.loader.RenderBackendGuard.requireOpenGl();
+        RenderBackendGuard.requireOpenGl();
         if (observedWorld != null && observedWorld != mc.theWorld) stop(false);
         observedWorld = mc.theWorld;
         shaderPipeline = ShaderHooks.activePipeline();
@@ -239,6 +265,11 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
     public void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         if (world != null && world != mc.theWorld) stop();
+        // Wait for the chat screen to close, even if the renderer is disabled or failed to start.
+        if (openConfig) {
+            openConfig = false;
+            if (mc.theWorld != null) mc.displayGuiScreen(new RoxyGuiFactory.Screen(mc.currentScreen));
+        }
         if (!enabled || failure != null || mc.theWorld == null || mc.thePlayer == null || mc.isGamePaused()) return;
         try {
             if (runtime == null) start();
@@ -414,7 +445,7 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
         long key = LodChunk.key(chunk.xPosition, chunk.zPosition);
         if (chunk instanceof EmptyChunk || queue.contains(key)) return;
         int preferred = 0;
-        net.minecraft.world.chunk.storage.ExtendedBlockStorage[] storage = chunk.getBlockStorageArray();
+        ExtendedBlockStorage[] storage = chunk.getBlockStorageArray();
         for (int sy = 0; sy < 16; sy++) if (storage[sy] != null && !storage[sy].isEmpty()) preferred |= 1 << sy;
         queue.offer(key, new ObservedChunk(chunk, world), 65535, preferred);
     }
@@ -427,13 +458,13 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
         terrain.forgetSections(chunk);
         terrain.neighborArrived(chunk);
         int preferred = 0;
-        net.minecraft.world.chunk.storage.ExtendedBlockStorage[] storage = chunk.getBlockStorageArray();
+        ExtendedBlockStorage[] storage = chunk.getBlockStorageArray();
         for (int sy = 0; sy < 16; sy++) if (storage[sy] != null && !storage[sy].isEmpty()) preferred |= 1 << sy;
         terrain.queue.offer(key, new ObservedChunk(chunk, terrain.world), 65535, preferred);
     }
 
     @SubscribeEvent
-    public void chunkUnloaded(net.minecraftforge.event.world.ChunkEvent.Unload event) {
+    public void chunkUnloaded(ChunkEvent.Unload event) {
         if (runtime != null && event.world == world) {
             // The provider can remove the chunk immediately after this event. Retain its received
             // data until our client-thread capture finishes, even when flying or teleporting away.
@@ -460,7 +491,7 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
         return ((long) cx << 32) | (((long) cz & 0xfffffffL) << 4) | sy;
     }
 
-    private static final class RecentSection {
+    private static class RecentSection {
 
         final Chunk chunk;
         long[] data;
@@ -472,7 +503,7 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
         }
     }
 
-    private final class PendingCapture {
+    private class PendingCapture {
 
         final ObservedChunk source;
         final int sy;
@@ -603,7 +634,7 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
         }
     }
 
-    private static final class ModelIds {
+    private static class ModelIds {
 
         final String appearance;
         final Int2IntOpenHashMap ids = new Int2IntOpenHashMap();
@@ -614,7 +645,7 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
         }
     }
 
-    private final class CapturedBlock {
+    private class CapturedBlock {
 
         final Block block;
         final String name;
@@ -652,11 +683,17 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
             String modelName = LegacyModelInputs.modelName(name, model.appearance);
             boolean needsTile = LegacyModelInputs.needsTile(block, meta);
             boolean hasModel = LegacyModelInputs.hasObservation(modelName, meta);
-            if (model != ordinary || (needsTile && source.getTileEntity(x, y, z) != null)) {
-                if (!hasModel)
+            if (!hasModel) {
+                if (needsTile && source.getTileEntity(x, y, z) == null) {
+                    // A detached terrain snapshot can have a connection shape but no tile data.
+                    // Keep the static model provisional until we see the actual tile.
+                    LegacyModelInputs.captureCached(name, meta, model.appearance, observedModels);
+                    hasModel = LegacyModelInputs.hasObservation(modelName, meta);
+                } else if (model != ordinary || needsTile) {
                     LegacyModelInputs.captureObserved(modelName, block, meta, source, x, y, z, observedModels);
-                hasModel = true;
-            } else LegacyModelInputs.capture(block, meta);
+                    hasModel = true;
+                } else LegacyModelInputs.capture(block, meta);
+            }
             int id = (Integer) registerBlock.invoke(
                 runtime,
                 name,
@@ -747,7 +784,7 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
 
     @SubscribeEvent
     public void overlay(RenderGameOverlayEvent.Text event) {
-        if (!enabled || (!hud && !mc.gameSettings.showDebugInfo)) return;
+        if (!enabled || (!RoxyConfig.hud && !mc.gameSettings.showDebugInfo)) return;
         event.left.add(status());
         if (runtime != null && failure == null && mc.gameSettings.showDebugInfo) try {
             event.left.add((String) debug.invoke(runtime));
@@ -757,7 +794,7 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
     }
 
     private void fail(Throwable error) {
-        net.rasanovum.roxy.legacy.loader.SupportReport.failure(error);
+        SupportReport.failure(error);
         failure = LoadDiagnostics.describe(error);
         LOG.error("Original Voxy renderer disabled", error);
         stop();
@@ -829,7 +866,7 @@ public final class ModernTerrain implements IResourceManagerReloadListener {
     }
 
     @SubscribeEvent
-    public void unload(net.minecraftforge.event.world.WorldEvent.Unload event) {
+    public void unload(WorldEvent.Unload event) {
         if (event.world == world || event.world == observedWorld) stop();
     }
 }

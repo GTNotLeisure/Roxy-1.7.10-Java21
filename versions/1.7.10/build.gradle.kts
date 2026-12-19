@@ -36,7 +36,14 @@ tasks.jar {
 tasks.named<Jar>("sourcesJar") { from(voxyBridge.allSource) }
 sourceSets.test.get().runtimeClasspath += voxyBridge.output
 
+repositories {
+    maven("https://nexus.gtnewhorizons.com/repository/public/") {
+        content { includeModule("com.github.GTNewHorizons", "GTNHLib") }
+    }
+}
+
 dependencies {
+    implementation("com.github.GTNewHorizons:GTNHLib:0.11.58:dev") { isTransitive = false }
     compileOnly("it.unimi.dsi:fastutil:8.5.9")
     compileOnly("org.ow2.asm:asm:9.9.1")
     compileOnly("org.ow2.asm:asm-tree:9.9.1")

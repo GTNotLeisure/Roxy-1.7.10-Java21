@@ -3,6 +3,7 @@ package net.rasanovum.roxy.legacy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.chunk.Chunk;
@@ -10,12 +11,18 @@ import net.rasanovum.roxy.legacy.bridge.LegacyChunkCapture;
 import net.rasanovum.roxy.legacy.bridge.LegacyPalette;
 import net.rasanovum.roxy.legacy.loader.LoadDiagnostics;
 import net.rasanovum.roxy.legacy.loader.ModernEngineProbe;
+import net.rasanovum.roxy.legacy.loader.SupportReport;
 import net.rasanovum.roxy.legacy.loader.VoxyJarLocator;
 import net.rasanovum.roxy.legacy.loader.VoxyRuntime;
 import net.rasanovum.roxy.legacy.terrain.ModernTerrain;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 /** Client-local rendering controls and an explicit external binary diagnostic. */
-public final class RoxyProbeCommand extends CommandBase {
+public class RoxyProbeCommand extends CommandBase {
+
+    private static final Logger LOG = LogManager.getLogger("Roxy");
 
     @Override
     public String getCommandName() {
@@ -24,7 +31,9 @@ public final class RoxyProbeCommand extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/roxy status | report | on | off | hud | distance <8-128> | reload | probe";
+        return "/roxy config | status | report | on | off | hud | distance <8-"
+                + ModernTerrain.INSTANCE.maximumDistance()
+                + "> | reload | probe";
     }
 
     @Override
@@ -34,12 +43,15 @@ public final class RoxyProbeCommand extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] arguments) {
+        ModernTerrain terrain = ModernTerrain.INSTANCE;
+        if (arguments.length == 1 && "config".equals(arguments[0])) {
+            terrain.openConfig();
+            return;
+        }
         if (arguments.length == 1 && "report".equals(arguments[0])) {
             try {
-                net.rasanovum.roxy.legacy.loader.SupportReport.write(
-                    Minecraft.getMinecraft().mcDataDir.toPath(),
-                    ModernTerrain.INSTANCE.isEnabled(),
-                    ModernTerrain.INSTANCE.distance());
+                SupportReport
+                        .write(Minecraft.getMinecraft().mcDataDir.toPath(), terrain.isEnabled(), terrain.distance());
                 sender.addChatMessage(
                     new ChatComponentText("Support report saved: roxy/support-report.txt. Review before sharing."));
                 sender.addChatMessage(
@@ -55,13 +67,12 @@ public final class RoxyProbeCommand extends CommandBase {
         }
         if (Boolean.getBoolean("roxy.rendererDiagnostics") && arguments.length == 3
             && "testview".equals(arguments[0])) {
-            net.minecraft.entity.player.EntityPlayer player = Minecraft.getMinecraft().thePlayer;
+            EntityPlayer player = Minecraft.getMinecraft().thePlayer;
             player.rotationYaw = player.prevRotationYaw = Float.parseFloat(arguments[1]);
             player.rotationPitch = player.prevRotationPitch = Float.parseFloat(arguments[2]);
             return;
         }
         if (arguments.length == 1 && ("modern".equals(arguments[0]) || "modernstatus".equals(arguments[0]))) {
-            net.rasanovum.roxy.legacy.terrain.ModernTerrain terrain = net.rasanovum.roxy.legacy.terrain.ModernTerrain.INSTANCE;
             sender.addChatMessage(
                 new ChatComponentText("modern".equals(arguments[0]) ? terrain.toggle() : terrain.status()));
             return;
@@ -74,18 +85,15 @@ public final class RoxyProbeCommand extends CommandBase {
                     : "rendererprobe".equals(arguments[0])
                         ? ModernEngineProbe.renderer(Minecraft.getMinecraft().mcDataDir.toPath())
                         : ModernEngineProbe.run(Minecraft.getMinecraft().mcDataDir.toPath());
-                org.apache.logging.log4j.LogManager.getLogger("Roxy")
-                    .info(result);
+                LOG.info(result);
                 sender.addChatMessage(new ChatComponentText(result));
             } catch (Exception | LinkageError error) {
-                org.apache.logging.log4j.LogManager.getLogger("Roxy")
-                    .error("Voxy engine diagnostic failed", error);
+                LOG.error("Voxy engine diagnostic failed", error);
                 sender.addChatMessage(
                     new ChatComponentText("Voxy engine diagnostic failed: " + LoadDiagnostics.describe(error)));
             }
             return;
         }
-        ModernTerrain terrain = ModernTerrain.INSTANCE;
         if (arguments.length == 1) {
             if ("reload".equals(arguments[0])) {
                 Minecraft.getMinecraft()
@@ -137,8 +145,7 @@ public final class RoxyProbeCommand extends CommandBase {
         } catch (Exception | LinkageError error) {
             sender.addChatMessage(new ChatComponentText("Roxy probe failed: " + LoadDiagnostics.describe(error)));
             sender.addChatMessage(new ChatComponentText("Roxy runtime: " + LoadDiagnostics.environment()));
-            org.apache.logging.log4j.LogManager.getLogger("Roxy")
-                .error("Legacy Voxy bridge probe failed", error);
+            LOG.error("Legacy Voxy bridge probe failed", error);
         }
     }
 }

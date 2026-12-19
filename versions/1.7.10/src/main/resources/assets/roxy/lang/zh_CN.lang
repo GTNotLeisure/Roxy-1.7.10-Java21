@@ -1,0 +1,7 @@
+roxy.config.title=Roxy 远景设置
+roxy.config.enabled=渲染远景
+roxy.config.enabled.tooltip=开启或停止 Voxy 渲染及地形采集。关闭后保留已有的远景缓存。
+roxy.config.distanceChunks=远景视距（区块）
+roxy.config.distanceChunks.tooltip=每个区块宽 16 格。安装 Chunker 后，调高视距也可能扩大自动生成范围，最大不超过世界设置的上限。
+roxy.config.hud=显示状态信息
+roxy.config.hud.tooltip=游戏中显示已采集的区段数、排队区块数和视距。关闭后仍可按 F3 查看详细统计。
