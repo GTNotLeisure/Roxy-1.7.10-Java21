@@ -2,7 +2,7 @@
 
 ## Roxy loads Voxy 0.2.21-beta for Minecraft 26.3 Fabric on Forge 1.7.10.
 
-### Mod was created for and tested on GTNH 2.9.0 beta 3. REQUIRES JAVA 25+.
+### Mod was created for and tested on GTNH 2.9.0+. REQUIRES JAVA 25+.
 
 To make minecraft 1.7.10 run with Java 25+ you need PrismLauncher and [lwjgl3ify](https://www.curseforge.com/minecraft/mc-mods/lwjgl3ify) mod. Use the guide in the lwjgl3ify description.
 
