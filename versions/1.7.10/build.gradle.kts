@@ -38,6 +38,7 @@ tasks.named<Jar>("sourcesJar") { from(voxyBridge.allSource) }
 sourceSets.test.get().runtimeClasspath += voxyBridge.output
 
 repositories {
+    findByName("OvermindDL1 Forge repo mirror")?.let { remove(it) }
     maven("https://nexus.gtnewhorizons.com/repository/public/") {
         content { includeModule("com.github.GTNewHorizons", "GTNHLib") }
     }

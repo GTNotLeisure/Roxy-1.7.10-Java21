@@ -1,4 +1,5 @@
 import net.neoforged.moddevgradle.internal.RunGameTask
+import net.neoforged.nfrtgradle.CreateMinecraftArtifacts
 import org.gradle.api.GradleException
 import org.gradle.api.tasks.JavaExec
 import org.gradle.jvm.tasks.Jar
@@ -174,10 +175,10 @@ val patchRuntimeReflection = tasks.register<JavaExec>("patchRuntimeReflection") 
     args(mainOutput.classesDirs.singleFile.absolutePath)
 }
 
-val namedMinecraft = layout.buildDirectory.file("moddev/artifacts/forge-$mcVersion-$forgeVersion-merged.jar")
+val namedMinecraft = tasks.named<CreateMinecraftArtifacts>("createMinecraftArtifacts").flatMap { it.gameJarArtifact }
 val hierarchyOutput = layout.buildDirectory.file("roxy-mappings/hierarchy-$mcVersion.txt")
 val generateHierarchy = tasks.register<JavaExec>("generateRoxyHierarchy") {
-    dependsOn(tasks.named("createMinecraftArtifacts"), tasks.named("compileJava"))
+    dependsOn(tasks.named("compileJava"))
     classpath = files(mainOutput.classesDirs, mainSourceSet.compileClasspath)
     mainClass.set("net.rasanovum.roxy.loader.RoxyMappings")
     args("--hierarchy", namedMinecraft.get().asFile.absolutePath, hierarchyOutput.get().asFile.absolutePath)
