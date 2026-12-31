@@ -45,7 +45,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.GTNewHorizons:GTNHLib:0.11.58:dev") { isTransitive = false }
+    implementation("com.github.GTNewHorizons:GTNHLib:0.11.60:dev") { isTransitive = false }
     compileOnly("it.unimi.dsi:fastutil:8.5.9")
     compileOnly("org.ow2.asm:asm:9.9.1")
     compileOnly("org.ow2.asm:asm-tree:9.9.1")
